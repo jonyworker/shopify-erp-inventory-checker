@@ -1,6 +1,7 @@
 import * as XLSX from 'xlsx-js-style'
 
 const ERP_PRICE_COLUMNS = [
+  '廠商產品編碼',
   '品項編碼',
   '出庫單價/零售價',
   '出庫單價/零售價是否含稅',
@@ -54,6 +55,7 @@ export function buildErpPriceUpdateRows(compareResults) {
       )
 
       return {
+        '廠商產品編碼': item.廠商產品編碼 || '',
         '品項編碼': item.品項編碼,
         '出庫單價/零售價': retailPrice,
         '出庫單價/零售價是否含稅': 1,
@@ -92,7 +94,7 @@ export function downloadErpPriceUpdateWorkbook(filename, compareResults) {
   const range = XLSX.utils.decode_range(worksheet['!ref'])
 
   worksheet['!cols'] = ERP_PRICE_COLUMNS.map((column, index) => ({
-    wch: index === 0
+    wch: index <= 1
       ? 20
       : column.includes('是否含稅')
         ? 24

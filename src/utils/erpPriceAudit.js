@@ -16,6 +16,9 @@ export function comparePrice(options) {
     rows.forEach((raw, index) => {
       const item = {
         itemCode: code(raw[options[`${prefix}CodeColumn`]]),
+        rrpItem: side === 'official' ? text(raw['Item']) : '',
+        erpItem: side === 'erp' ? text(raw['品項編碼']) : '',
+        vendorCode: side === 'erp' ? text(raw['廠商產品編碼']) : '',
         name: text(raw[options[`${prefix}NameColumn`]]) || (side === 'erp' ? ['產品中文名稱(官網)', '產品英文名稱(官網)', '廠商產品英文名稱', '品項名稱'].map(key => text(raw[key])).find(Boolean) || '' : ''),
         sku: text(raw[options[`${prefix}SkuColumn`]]),
         price: price(raw[options[`${prefix}PriceColumn`]]),
@@ -38,7 +41,7 @@ export function comparePrice(options) {
   }
   function issue(side, item, reason) {
     return {
-      品項編碼: item.itemCode, 問題類型: `${side === 'official' ? 'RRP' : 'ERP'} ${reason}`,
+      廠商產品編碼: item.vendorCode || (side === 'erp' ? item.itemCode : ''), 品項編碼: item.erpItem || item.itemCode, RRP_Item: item.rrpItem || '', 問題類型: `${side === 'official' ? 'RRP' : 'ERP'} ${reason}`,
       RRP品項名稱: side === 'official' ? item.name : '', ERP品項名稱: side === 'erp' ? item.name : '',
       RRP原廠編碼: side === 'official' ? item.sku : '', ERP原廠編碼: side === 'erp' ? item.sku : '',
       RRP價格: side === 'official' ? item.rawPrice : '', ERP價格: side === 'erp' ? item.rawPrice : '',
@@ -58,7 +61,7 @@ export function comparePrice(options) {
     const status = invalid ? '資料異常待確認' : conflict ? '價格衝突待確認' : duplicate ? '重複料號待確認' : !o ? 'ERP 獨有' : !e ? 'RRP 獨有' : o.price === e.price ? '一致' : '價格不一致'
     const note = [os.length > 1 ? `RRP ${os.length} 筆` : '', es.length > 1 ? `ERP ${es.length} 筆` : '', duplicate ? '全部來源列於香港確認清單，暫不產生更新價格' : ''].filter(Boolean).join('；')
     const result = {
-      品項編碼: itemCode, 來源工作表: os.map(i => i.sheet).filter(Boolean).join('；'),
+      廠商產品編碼: e?.vendorCode || (e ? itemCode : ''), 品項編碼: e?.erpItem || itemCode, RRP_Item: o?.rrpItem || '', 比對編碼: itemCode, 來源工作表: os.map(i => i.sheet).filter(Boolean).join('；'),
       品項名稱: o?.name || e?.name || '', RRP品項名稱: o?.name || '', ERP品項名稱: e?.name || '',
       RRP原廠編碼: o?.sku || '', ERP原廠編碼: e?.sku || '',
       RRP來源列號: os.map(i => i.row).join('；'), ERP來源列號: es.map(i => i.row).join('；'),
@@ -73,6 +76,7 @@ export function comparePrice(options) {
       for (const [side, items] of [['official', os], ['erp', es]]) {
         for (const item of items) issues.push({
           ...issue(side, item, status), 問題類型: status,
+          廠商產品編碼: e?.vendorCode || (e ? itemCode : ''), 品項編碼: e?.erpItem || itemCode, RRP_Item: o?.rrpItem || '',
           RRP品項名稱: side === 'official' ? item.name : o?.name || '',
           ERP品項名稱: side === 'erp' ? item.name : e?.name || '',
           RRP原廠編碼: side === 'official' ? item.sku : o?.sku || '',

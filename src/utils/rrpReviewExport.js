@@ -2,7 +2,7 @@ import * as XLSX from 'xlsx-js-style'
 
 export function buildRrpReviewWorkbook(issues, context = {}) {
   const workbook = XLSX.utils.book_new()
-  const headers = ['品項編碼', '問題類型', 'RRP品項名稱', 'ERP品項名稱', 'RRP原廠編碼', 'ERP原廠編碼', 'RRP價格', 'ERP價格', '資料來源', '來源工作表', '來源列號', '來源備註', '建議處理', '香港回覆', '確認價格', '處理狀態']
+  const headers = ['廠商產品編碼', '品項編碼', '問題類型', 'RRP品項名稱', 'ERP品項名稱', 'RRP原廠編碼', 'ERP原廠編碼', 'RRP價格', 'ERP價格', '資料來源', '來源工作表', '來源列號', '來源備註', '建議處理', '香港回覆', '確認價格', '處理狀態']
   const sheet = XLSX.utils.json_to_sheet(issues, { header: headers })
   sheet['!cols'] = headers.map(h => ({ wch: h.includes('名稱') || h === '建議處理' || h === '香港回覆' ? 45 : h === '問題類型' ? 30 : 20 }))
   sheet['!autofilter'] = { ref: sheet['!ref'] }

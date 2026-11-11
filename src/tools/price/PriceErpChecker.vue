@@ -52,6 +52,7 @@ const filteredResults = computed(() => {
     const matchStatus = statusFilter.value === 'all' || item.狀態 === statusFilter.value
     const matchKeyword = !keywordText ||
         String(item.品項編碼).toLowerCase().includes(keywordText) ||
+        String(item.廠商產品編碼 ?? '').toLowerCase().includes(keywordText) ||
         String(item.品項名稱).toLowerCase().includes(keywordText) ||
         String(item.來源工作表).toLowerCase().includes(keywordText)
 
@@ -159,14 +160,14 @@ function findRetailPriceColumn(columns) {
 
 function autoPickColumns(type) {
   if (type === 'official') {
-    officialCodeColumn.value = findFirstMatchedColumn(officialColumns.value, ['Item', '品項編碼', '商品編號', '可買編碼'])
+    officialCodeColumn.value = findFirstMatchedColumn(officialColumns.value, ['SKU', 'Item', '品項編碼', '商品編號', '可買編碼'])
     officialPriceColumn.value = findRetailPriceColumn(officialColumns.value)
     officialSkuColumn.value = findFirstMatchedColumn(officialColumns.value, ['SKU', '原廠編碼'])
     officialNameColumn.value = findFirstMatchedColumn(officialColumns.value, ['Description', '品項名稱', '商品名稱'])
     return
   }
 
-  erpCodeColumn.value = findFirstMatchedColumn(erpColumns.value, ['品項編碼', 'Item', 'SKU', '商品編號'])
+  erpCodeColumn.value = findFirstMatchedColumn(erpColumns.value, ['廠商產品編碼', '品項編碼', 'Item', 'SKU', '商品編號'])
   erpPriceColumn.value = findFirstMatchedColumn(erpColumns.value, ['零售價', '出庫單價', '價格', 'Retail Price'])
   erpNameColumn.value = findFirstMatchedColumn(erpColumns.value, ['廠商產品英文名稱', '產品中文名稱(官網)', '產品英文名稱(官網)', '品項名稱', 'Description', '商品名稱'])
   erpSkuColumn.value = findFirstMatchedColumn(erpColumns.value, ['廠商產品編碼', '原廠編碼', 'SKU'])
@@ -450,6 +451,7 @@ function getStatusClass(status) {
           <table class="min-w-full divide-y divide-slate-200 text-sm">
             <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
             <tr>
+              <th class="px-4 py-3">廠商產品編碼</th>
               <th class="px-4 py-3">品項編碼</th>
               <th class="px-4 py-3">來源工作表</th>
               <th class="px-4 py-3">品項名稱</th>
@@ -467,6 +469,9 @@ function getStatusClass(status) {
                 :key="`${item.品項編碼}-${item.狀態}`"
                 class="hover:bg-slate-50"
             >
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">
+                {{ displayValue(item.廠商產品編碼) }}
+              </td>
               <td class="whitespace-nowrap px-4 py-3 font-medium text-slate-900">
                 {{ item.品項編碼 }}
               </td>
