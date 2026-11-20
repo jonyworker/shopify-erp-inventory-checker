@@ -29,6 +29,7 @@ import {
 import InventoryShopifyChecker from './tools/inventory/InventoryShopifyChecker.vue'
 import InventoryRutenChecker from './tools/inventory/InventoryRutenChecker.vue'
 
+import ErpDiscountAuditTool from './tools/price/ErpDiscountAuditTool.vue'
 import PriceErpChecker from './tools/price/PriceErpChecker.vue'
 import PriceShopifyChecker from './tools/price/PriceShopifyChecker.vue'
 import PriceRutenChecker from './tools/price/PriceRutenChecker.vue'
@@ -133,7 +134,7 @@ const canViewMeeting = computed(() => {
 })
 
 const canListBusinessTool = (tool) =>
-  tool.value === 'meetingArchive' ? canViewMeeting.value : canViewTool(tool.value)
+  tool.value === 'meetingArchive' ? canViewMeeting.value : canViewTool(tool.permissionTool || tool.value)
 
 const adminToolGroup = {
   label: '系統管理',
@@ -188,6 +189,12 @@ const allToolGroups = [
       {
         label: 'RRP / ERP 價格比對',
         value: 'priceErp'
+      },
+
+      {
+        label: 'ERP 折扣標記檢查',
+        value: 'erpDiscountAudit',
+        permissionTool: 'priceErp'
       },
 
       {
@@ -432,6 +439,9 @@ const currentComponent =
 
         case 'inventoryRuten':
           return InventoryRutenChecker
+
+        case 'erpDiscountAudit':
+          return ErpDiscountAuditTool
 
         case 'priceErp':
           return PriceErpChecker

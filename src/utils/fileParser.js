@@ -1,5 +1,5 @@
 import Papa from 'papaparse'
-import * as XLSX from 'xlsx-js-style'
+import XLSX from 'xlsx-js-style'
 
 const EXCEL_EXTENSIONS = ['xlsx', 'xls']
 const CSV_EXTENSIONS = ['csv']

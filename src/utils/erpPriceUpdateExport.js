@@ -1,6 +1,6 @@
-import * as XLSX from 'xlsx-js-style'
+import XLSX from 'xlsx-js-style'
 
-const ERP_PRICE_COLUMNS = [
+export const ERP_PRICE_COLUMNS = [
   '廠商產品編碼',
   '品項編碼',
   '出庫單價/零售價',
@@ -23,7 +23,7 @@ const ERP_PRICE_COLUMNS = [
   '75折 - 25%是否含稅'
 ]
 
-const DISCOUNT_PERCENTS = [95, 92, 90, 85, 88, 80, 70, 75]
+export const DISCOUNT_PERCENTS = [95, 92, 90, 85, 88, 80, 70, 75]
 
 function normalizePrice(value) {
   const numberValue = Number(value)
@@ -87,6 +87,10 @@ export function downloadErpPriceUpdateWorkbook(filename, compareResults) {
     throw new Error('目前沒有「價格不一致」的品項可匯出。')
   }
 
+  writeErpPriceUpdateRows(filename, rows)
+}
+
+export function writeErpPriceUpdateRows(filename, rows) {
   const worksheet = XLSX.utils.json_to_sheet(rows, {
     header: ERP_PRICE_COLUMNS
   })
