@@ -9,6 +9,8 @@ import {
   parsePromotionWorkbook
 } from '@/utils/shopifyPromotionImport'
 
+const ALL_SHEETS = Symbol('all-sheets')
+
 const promotionFileName = ref('')
 const shopifyFileName = ref('')
 const promotionSheets = ref([])
@@ -21,9 +23,13 @@ const statusFilter = ref('all')
 const tagInput = ref('')
 const addedTags = ref([])
 
-const selectedPromotionRows = computed(() =>
-    promotionSheets.value.find(sheet => sheet.name === selectedSheet.value)?.rows || []
-)
+const allPromotionRows = computed(() => promotionSheets.value.flatMap(sheet => sheet.rows))
+
+const selectedPromotionRows = computed(() => {
+  if (selectedSheet.value === ALL_SHEETS) return allPromotionRows.value
+
+  return promotionSheets.value.find(sheet => sheet.name === selectedSheet.value)?.rows || []
+})
 
 const canCompare = computed(() =>
     selectedPromotionRows.value.length > 0 && shopifyRows.value.length > 0
@@ -74,6 +80,8 @@ async function handlePromotionFile(file) {
     errorMessage.value = ''
     resetResults()
     promotionFileName.value = file.name
+    promotionSheets.value = []
+    selectedSheet.value = ''
     promotionSheets.value = await parsePromotionWorkbook(file)
     selectedSheet.value = promotionSheets.value[0]?.name || ''
   } catch (error) {
@@ -128,6 +136,8 @@ function removeTag(index) {
 }
 
 function safeSheetName() {
+  if (selectedSheet.value === ALL_SHEETS) return '全部工作表'
+
   return selectedSheet.value.replace(/[^\w\-\u4e00-\u9fff]+/g, '_')
 }
 
@@ -200,8 +210,7 @@ function badgeClass(status) {
           text-slate-500
         "
       >
-        活動開始時使用。比對 Promotion 與 Shopify 商品，
-        將活動 SKU 的 Variant Price 改為優惠價，Compare At Price 保持公司 RRP。
+        活動開始時使用。比對 Promotion 與 Shopify 商品，為符合條件的商品加入折扣 Tag 與活動 Tag。
       </p>
     </header>
 
@@ -212,7 +221,7 @@ function badgeClass(status) {
     <div class="grid gap-5 lg:grid-cols-2">
       <FileUploadCard
           title="Promotion Excel"
-          description="讀取活動 SKU 與表格中的優惠價格；支援同工作表多個折扣區段。"
+          description="讀取活動 SKU 與折扣區段，支援單張或全部工作表比對。"
           :filename="promotionFileName"
           :row-count="selectedPromotionRows.length"
           @change="handlePromotionFile"
@@ -235,11 +244,14 @@ function badgeClass(status) {
             class="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-slate-700 focus:ring-2 focus:ring-slate-200"
             @change="resetResults"
         >
+          <option v-if="promotionSheets.length > 1" :value="ALL_SHEETS">
+            全部工作表（{{ allPromotionRows.length }} SKU）
+          </option>
           <option v-for="sheet in promotionSheets" :key="sheet.name" :value="sheet.name">
             {{ sheet.name }}（{{ sheet.rows.length }} SKU）
           </option>
         </select>
-        <p class="mt-3 text-xs leading-5 text-slate-500">價格直接採用 Promotion 表格中的活動價格，不自行計算折扣。</p>
+        <p v-if="selectedSheet === ALL_SHEETS" class="mt-3 text-xs leading-5 text-slate-500">跨工作表重複的 SKU 會列入異常清單。</p>
       </section>
 
       <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -318,21 +330,20 @@ function badgeClass(status) {
         </div>
 
         <div class="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-xs leading-5 text-slate-600">
-          只把活動 SKU 的 <strong>Variant Price</strong> 改成 Promotion 優惠價；<strong>Variant Compare At Price 保持原值</strong>。同商品其他 Variant 一併帶出但價格不變，Variant Image 不輸出。
+          CSV 會加入折扣 Tag 與活動 Tag，並保留 Shopify 原有的 Variant Price 和 Variant Compare At Price。
         </div>
 
         <div class="mt-5 overflow-x-auto">
           <table class="min-w-full text-left text-sm">
             <thead class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
-            <tr><th class="px-3 py-3">SKU</th><th class="px-3 py-3">Promotion 商品</th><th class="px-3 py-3">Shopify 商品</th><th class="px-3 py-3 text-right">Shopify 價格</th><th class="px-3 py-3 text-right">活動價</th><th class="px-3 py-3">狀態</th></tr>
+            <tr><th class="px-3 py-3">SKU</th><th class="px-3 py-3">Promotion 商品</th><th class="px-3 py-3">Shopify 商品</th><th class="px-3 py-3 text-right">Shopify 價格</th><th class="px-3 py-3">狀態</th></tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-            <tr v-for="item in filteredResults" :key="`${item.sku}-${item.sourceRow}`" class="align-top hover:bg-slate-50/70">
+            <tr v-for="item in filteredResults" :key="`${item.sourceSheet}-${item.sourceRow}`" class="align-top hover:bg-slate-50/70">
               <td class="whitespace-nowrap px-3 py-3 font-mono text-xs font-semibold text-slate-800">{{ item.sku }}</td>
-              <td class="min-w-64 px-3 py-3 text-slate-700"><div>{{ item.name || '—' }}</div><div class="mt-1 text-xs text-slate-400">{{ item.discountLabel }}</div></td>
+              <td class="min-w-64 px-3 py-3 text-slate-700"><div>{{ item.name || '—' }}</div><div class="mt-1 text-xs text-slate-400">{{ item.discountLabel }}<span v-if="selectedSheet === ALL_SHEETS"> · {{ item.sourceSheet }}</span></div></td>
               <td class="min-w-64 px-3 py-3 text-slate-700"><div>{{ item.shopifyTitle || '—' }}</div><div v-if="item.handle" class="mt-1 text-xs text-slate-400">{{ item.handle }}</div><div v-else-if="item.handles?.length" class="mt-1 text-xs text-slate-400">{{ item.handles.join(' / ') }}</div></td>
               <td class="whitespace-nowrap px-3 py-3 text-right tabular-nums">{{ item.shopifyPrice ?? '—' }}</td>
-              <td class="whitespace-nowrap px-3 py-3 text-right font-semibold tabular-nums">{{ item.promotionPrice }}</td>
               <td class="min-w-48 px-3 py-3"><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset" :class="badgeClass(item.status)">{{ item.statusLabel }}</span><div v-if="item.note" class="mt-2 text-xs leading-5 text-slate-500">{{ item.note }}</div></td>
             </tr>
             </tbody>
