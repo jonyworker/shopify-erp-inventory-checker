@@ -30,7 +30,7 @@ function normalizePrice(value) {
   return Number.isFinite(numberValue) ? numberValue : null
 }
 
-function calculateDiscountPrice(retailPrice, percent) {
+export function calculateDiscountPrice(retailPrice, percent) {
   return Math.round((retailPrice * percent) / 100)
 }
 

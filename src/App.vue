@@ -185,26 +185,21 @@ const allToolGroups = [
     icon: 'price',
     description: '比對 RRP、ERP 與通路價格資料',
 
-    tools: [
+    sections: [
       {
-        label: 'RRP / ERP 價格比對',
-        value: 'priceErp'
+        label: 'RRP 價格比對',
+        tools: [
+          { label: 'RRP / ERP', value: 'priceErp' },
+          { label: 'RRP / Shopify', value: 'priceShopify' },
+          { label: 'RRP / Ruten', value: 'priceRuten' }
+        ]
       },
-
       {
-        label: 'ERP 折扣標記檢查',
-        value: 'erpDiscountAudit',
-        permissionTool: 'priceErp'
-      },
-
-      {
-        label: 'RRP / Shopify 價格比對',
-        value: 'priceShopify'
-      },
-
-      {
-        label: 'RRP / Ruten 價格比對',
-        value: 'priceRuten'
+        label: 'ERP 折扣檢查',
+        tools: [
+          { label: '折扣價缺漏', value: 'erpDiscountAudit', permissionTool: 'priceErp' },
+          { label: '折扣價計算', value: 'erpDiscountPriceAudit', permissionTool: 'priceErp' }
+        ]
       }
     ]
   },
@@ -440,6 +435,7 @@ const currentComponent =
         case 'inventoryRuten':
           return InventoryRutenChecker
 
+        case 'erpDiscountPriceAudit':
         case 'erpDiscountAudit':
           return ErpDiscountAuditTool
 
@@ -737,7 +733,7 @@ onMounted(() => {
             正在同步功能權限…
           </div>
           <div :inert="permissionLoading">
-            <component :is="currentComponent" />
+            <component :is="currentComponent" :key="currentTool" v-bind="currentTool === 'erpDiscountPriceAudit' ? { checkPrices: true } : {}" />
           </div>
         </div>
       </div>

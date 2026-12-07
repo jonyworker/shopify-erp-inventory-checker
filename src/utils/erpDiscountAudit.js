@@ -1,4 +1,4 @@
-import { DISCOUNT_PERCENTS, ERP_PRICE_COLUMNS } from './erpPriceUpdateExport.js'
+import { calculateDiscountPrice, DISCOUNT_PERCENTS, ERP_PRICE_COLUMNS } from './erpPriceUpdateExport.js'
 
 const discountColumns = ERP_PRICE_COLUMNS.filter((_, index) => index >= 4 && index % 2 === 0)
 const requiredColumns = ['品項編碼', '零售價', ...discountColumns]
@@ -16,7 +16,7 @@ function isMissing(value) {
   return text(value) === '' || price(value) === 0
 }
 
-export function auditErpDiscounts(rows) {
+export function auditErpDiscounts(rows, { checkPrices = false } = {}) {
   const headers = Object.keys(rows[0] ?? {})
   const absent = requiredColumns.filter(column => !headers.includes(column))
   if (absent.length) throw new Error('缺少必要欄位：' + absent.join('、'))
@@ -34,7 +34,15 @@ export function auditErpDiscounts(rows) {
     if (!code || !Number.isFinite(retail) || retail <= 0) continue
 
     const missing = discountColumns.filter(column => isMissing(row[column]))
-    if (!missing.length) continue
+    const expected = discountColumns.map((_, index) =>
+      calculateDiscountPrice(retail, DISCOUNT_PERCENTS[index])
+    )
+    const differences = discountColumns.flatMap((column, index) => {
+      const actual = price(row[column])
+      if (isMissing(row[column]) || actual === expected[index]) return []
+      return [`${column}：${text(row[column])} → ${expected[index]}`]
+    })
+    if (checkPrices ? !differences.length : !missing.length) continue
 
     const duplicate = codeCounts.get(code.toUpperCase()) > 1
     const invalid = discountColumns.some(column => !isMissing(row[column]) &&
@@ -48,14 +56,24 @@ export function auditErpDiscounts(rows) {
     }
 
     discountColumns.forEach((column, index) => {
-      update[column] = missing.includes(column)
-        ? Math.round(retail * DISCOUNT_PERCENTS[index] / 100)
-        : price(row[column])
+      const isMissingDiscount = missing.includes(column)
+      const shouldCalculate = checkPrices ? !isMissingDiscount : isMissingDiscount
+      update[column] = shouldCalculate ? expected[index] : price(row[column]) ?? ''
       update[ERP_PRICE_COLUMNS[index * 2 + 5]] = 'Y'
     })
 
     findings.push({
-      report: { ...row, 缺少欄位數: missing.length, 缺少折扣標記: missing.join('、'), 資料問題: status },
+      report: checkPrices
+        ? {
+            品項編碼: code,
+            品項名稱: text(row['英文名稱']) || text(row['廠商產品英文名稱']) || text(row['廠商產品發票英文名稱']),
+            零售價: retail,
+            折扣價差異: differences.join('；'),
+            來源工作表: row.來源工作表,
+            來源列號: row.來源列號,
+            資料問題: status
+          }
+        : { ...row, 缺少欄位數: missing.length, 缺少折扣標記: missing.join('、'), 資料問題: status },
       update: status ? null : update
     })
   }
