@@ -1,4 +1,5 @@
 <script setup>
+import PermitRenewal from './PermitRenewal.vue'
 import {
   computed,
   onBeforeUnmount,
@@ -64,7 +65,7 @@ function closeDrawer() {
 
 function handleKeydown(event) {
   if (
-      event.key === 'Escape' &&
+      event.key === 'Escape' && !document.querySelector('dialog[open]') &&
       props.isOpen
   ) {
     closeDrawer()
@@ -1105,6 +1106,11 @@ onBeforeUnmount(() => {
                   >
                     貨品明細
                   </h3>
+                  <PermitRenewal
+                    v-if="isOpen && canEditPermit && can('applicationBuilder.view') && permit.permit_items?.length"
+                    :key="permit.id"
+                    :permit="permit"
+                  />
 
                   <span
                       class="text-sm text-slate-500"

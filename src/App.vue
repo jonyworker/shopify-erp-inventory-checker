@@ -1,5 +1,6 @@
 <script setup>
 import {
+  provide,
   computed,
   ref,
   watch,
@@ -55,6 +56,25 @@ import MeetingArchive from './tools/meetings/MeetingArchive.vue'
 
 const currentTool =
     ref('')
+
+// Transfer only to the next builder instance in the same signed-in session.
+let renewal = null
+provide('startPermitRenewal', rows => {
+  if (!canRenderCurrentBusinessTool.value || currentTool.value !== 'permitSearch' ||
+      !accessibleBusinessToolKeys.value.has('applicationBuilder')) {
+    throw new Error('目前無法開啟申請書建立器，請確認權限')
+  }
+  renewal = rows
+  currentTool.value = 'applicationBuilder'
+})
+provide('takePermitRenewal', () => {
+  const rows = renewal
+  renewal = null
+  return rows
+})
+watch([currentTool, () => currentUser.value?.id], ([tool, user], [, previous]) => {
+  if (tool !== 'applicationBuilder' || user !== previous) renewal = null
+}, { flush: 'sync' })
 
 const sidebarCollapsed =
     ref(false)

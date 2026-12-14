@@ -34,21 +34,18 @@ const SIGNED_URL_EXPIRES_IN =
 // =========================================================
 
 export async function getProducts() {
-	const { data, error } = await supabase
-		.from('products')
-		.select('*')
-		.order(
-			'created_at',
-			{
-				ascending: false
-			}
-		)
-
-	if (error) {
-		throw error
+	const products = []
+	const size = 500
+	for (let offset = 0; ; offset += size) {
+		const { data, error } = await supabase.from('products')
+			.select('*')
+			.order('created_at', { ascending: false })
+			.order('id')
+			.range(offset, offset + size - 1)
+		if (error) throw error
+		products.push(...data)
+		if (data.length < size) return products
 	}
-
-	return data ?? []
 }
 
 

@@ -1,5 +1,6 @@
 <script setup>
 import {
+  inject,
   ref,
   computed,
   onMounted
@@ -55,6 +56,8 @@ const partCategoryDefinitions = [
 // =========================================================
 // State
 // =========================================================
+
+const renewal = inject('takePermitRenewal', () => null)()
 
 const applicationNumber =
     ref('')
@@ -271,6 +274,19 @@ async function loadProducts() {
   try {
     products.value =
         await getProducts()
+
+    if (renewal?.length) {
+      const catalog = new Map(products.value.filter(p => p.is_active).map(p => [p.id, p]))
+      const rows = renewal.map(row => catalog.get(row.id))
+      if (rows.some((p, i) => !p || p.name !== renewal[i].name || p.product_type !== renewal[i].type)) {
+        errorMessage.value = '產品已變更或停用，本次未帶入任何項目。請回到公文詳情重新確認。'
+        return
+      }
+      selectedGunIds.value = rows.filter(p => p.product_type === 'gun').map(p => p.id)
+      selectedPartIds.value = rows.filter(p => p.product_type === 'part').map(p => p.id)
+      activeLibraryTab.value = selectedGunIds.value.length ? 'gun' : 'part'
+      successMessage.value = `已帶入 ${rows.length} 項產品，請確認內容與順序後再產生 Word。`
+    }
   } catch (error) {
     console.error(error)
 
