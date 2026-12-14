@@ -1,4 +1,5 @@
 <script setup>
+import RrpPublishedSource from '@/components/RrpPublishedSource.vue'
 import { computed, ref, watch } from 'vue'
 import FileUploadCard from '@/components/FileUploadCard.vue'
 import ColumnMapper from '@/components/ColumnMapper.vue'
@@ -305,13 +306,16 @@ function getStatusClass(status) {
     </div>
 
     <section class="grid gap-4 lg:grid-cols-2">
-      <FileUploadCard
+      <div class="space-y-2">
+          <FileUploadCard
           title="RRP 價目表"
           description="請上傳官方價目表，系統會讀取所有工作表，並保留來源工作表名稱。"
           :filename="officialFileName"
           :row-count="officialRows.length"
           @change="handleOfficialFile"
       />
+          <RrpPublishedSource @select="handleOfficialFile" />
+        </div>
 
       <FileUploadCard
           title="ERP 價格檔"

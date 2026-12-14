@@ -388,6 +388,7 @@ const lastUpdatedLabel = computed(() => {
 const toolNames = {
   inventoryShopify: 'ERP / Shopify 庫存比對',
   inventoryRuten: 'ERP / Ruten 庫存比對',
+  rrpMaintenance: 'RRP 價格維護',
   priceErp: 'RRP / ERP 價格比對',
   priceShopify: 'RRP / Shopify 價格比對',
   priceRuten: 'RRP / Ruten 價格比對',

@@ -30,6 +30,7 @@ import InventoryShopifyChecker from './tools/inventory/InventoryShopifyChecker.v
 import InventoryRutenChecker from './tools/inventory/InventoryRutenChecker.vue'
 
 import ErpDiscountAuditTool from './tools/price/ErpDiscountAuditTool.vue'
+import RrpMaintenance from './tools/price/RrpMaintenance.vue'
 import PriceErpChecker from './tools/price/PriceErpChecker.vue'
 import PriceShopifyChecker from './tools/price/PriceShopifyChecker.vue'
 import PriceRutenChecker from './tools/price/PriceRutenChecker.vue'
@@ -186,6 +187,10 @@ const allToolGroups = [
     description: '比對 RRP、ERP 與通路價格資料',
 
     sections: [
+      {
+        label: 'RRP 價格維護',
+        tools: [{ label: 'RRP 價格維護', value: 'rrpMaintenance' }]
+      },
       {
         label: 'RRP 價格比對',
         tools: [
@@ -438,6 +443,9 @@ const currentComponent =
         case 'erpDiscountPriceAudit':
         case 'erpDiscountAudit':
           return ErpDiscountAuditTool
+
+        case 'rrpMaintenance':
+          return RrpMaintenance
 
         case 'priceErp':
           return PriceErpChecker

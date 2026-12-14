@@ -8,6 +8,7 @@ import {
   watch
 } from 'vue'
 
+import RrpPriceNotices from './RrpPriceNotices.vue'
 import { supabase } from '@/lib/supabaseClient'
 
 import {
@@ -438,6 +439,7 @@ async function handleLogout() {
         >
           {{ isLoading ? '登出中...' : '登出' }}
         </button>
+        <RrpPriceNotices />
       </div>
 
       <!-- 收合模式 -->
