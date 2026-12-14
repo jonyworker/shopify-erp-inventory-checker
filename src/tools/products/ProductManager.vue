@@ -169,6 +169,7 @@ const DOCUMENT_IMAGE_MIME_TYPES = [
 // =========================================================
 
 const form = ref({
+  sku: '',
   name: '',
 
   productType: null,
@@ -397,13 +398,9 @@ const filteredProducts =
 
       return products.value.filter(
           product => {
-            const matchesSearch =
-                !keyword ||
-                String(
-                    product.name ?? ''
-                )
-                    .toLowerCase()
-                    .includes(keyword)
+            const matchesSearch = !keyword || [product.name, product.sku].some(
+                value => String(value ?? '').toLowerCase().includes(keyword)
+            )
 
 
             const matchesType =
@@ -1021,6 +1018,7 @@ function resetForm() {
 
 
   form.value = {
+    sku: '',
     name: '',
 
     productType: null,
@@ -1841,6 +1839,7 @@ async function openEditModal(
 
 
   form.value = {
+    sku: product.sku ?? '',
     name:
         product.name ?? '',
 
@@ -2268,7 +2267,7 @@ onMounted(() => {
               searchKeyword
             "
               type="search"
-              placeholder="搜尋品名..."
+              placeholder="搜尋品名或 SKU…"
               class="
               w-full
               rounded-lg
@@ -2658,6 +2657,9 @@ onMounted(() => {
                   "
               >
                 {{ product.name }}
+              </p>
+              <p v-if="product.sku" class="mt-1 break-all font-mono text-xs text-slate-500">
+                SKU　{{ product.sku }}
               </p>
             </td>
 
@@ -3290,6 +3292,18 @@ onMounted(() => {
                           py-2.5
                           text-sm
                         "
+                      >
+                    </label>
+                    <label class="mt-4 block">
+                      <span class="mb-1.5 block text-sm font-medium text-slate-700">SKU（選填）</span>
+                      <input
+                        v-model="form.sku"
+                        type="text"
+                        autocomplete="off"
+                        autocapitalize="off"
+                        :spellcheck="false"
+                        placeholder="輸入產品 SKU"
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
                       >
                     </label>
                   </div>

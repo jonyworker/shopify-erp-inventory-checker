@@ -619,6 +619,7 @@ function buildProductPayload(
 	productData
 ) {
 	return {
+		sku: String(productData.sku ?? '').trim() || null,
 		name:
 			productData
 				.name

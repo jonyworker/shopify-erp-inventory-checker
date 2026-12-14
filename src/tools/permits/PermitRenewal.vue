@@ -133,6 +133,7 @@ onBeforeUnmount(() => dialog.value?.close())
             <div class="min-w-0 flex-1 break-words">
               <p class="font-semibold">{{ r.item_no }} · {{ r.goods_name }}</p>
               <p v-if="r.product" class="my-1 text-slate-600">目前產品　{{ r.product.name }}</p>
+              <p v-if="r.product?.sku" class="break-all font-mono text-xs text-slate-600">SKU　{{ r.product.sku }}</p>
               <p v-if="r.product" class="break-all text-xs text-slate-500">{{ r.product.id }}</p>
               <span :class="r.status === '已對應' ? 'text-emerald-700' : 'text-amber-700'">{{ r.status }}</span>
             </div>

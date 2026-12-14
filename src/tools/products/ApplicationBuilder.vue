@@ -172,6 +172,7 @@ const libraryProducts =
                 name.includes(
                     keyword
                 ) ||
+                String(product.sku ?? '').toLowerCase().includes(keyword) ||
                 category.includes(
                     keyword
                 )
@@ -1147,8 +1148,8 @@ onMounted(() => {
                 type="search"
                 :placeholder="
                 activeLibraryTab === 'gun'
-                    ? '搜尋全槍...'
-                    : '搜尋零件...'
+                    ? '搜尋全槍品名或 SKU…'
+                    : '搜尋零件品名、SKU 或種類…'
               "
                 class="
                 w-full
@@ -1252,6 +1253,9 @@ onMounted(() => {
                       "
                     >
                       {{ product.name }}
+                    </p>
+                    <p v-if="product.sku" class="mt-1 break-all font-mono text-xs text-slate-500">
+                      SKU　{{ product.sku }}
                     </p>
 
                     <p
@@ -1536,6 +1540,9 @@ onMounted(() => {
                         >
                           {{ product.name }}
                         </p>
+                        <p v-if="product.sku" class="mt-1 break-all font-mono text-xs text-slate-500">
+                          SKU　{{ product.sku }}
+                        </p>
 
                         <p
                             class="
@@ -1786,6 +1793,9 @@ onMounted(() => {
                   >
                     {{ product.name }}
                   </p>
+                  <p v-if="product.sku" class="mt-1 break-all font-mono text-xs text-slate-500">
+                    SKU　{{ product.sku }}
+                  </p>
 
                   <p
                       class="
@@ -2007,6 +2017,9 @@ onMounted(() => {
                     "
                   >
                     {{ product.name }}
+                  </p>
+                  <p v-if="product.sku" class="mt-1 break-all font-mono text-xs text-slate-500">
+                    SKU　{{ product.sku }}
                   </p>
 
                   <p
