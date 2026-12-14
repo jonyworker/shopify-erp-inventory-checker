@@ -2553,6 +2553,7 @@ onMounted(() => {
                 text-slate-500
               "
           >
+            <th scope="col" class="px-6 py-3 text-left font-semibold">SKU</th>
             <th
                 class="
                   px-6
@@ -2644,6 +2645,9 @@ onMounted(() => {
                   : ''
               ]"
           >
+            <td class="px-6 py-4 font-mono text-sm text-slate-700">
+              <span class="block max-w-[20ch] break-all">{{ product.sku?.trim() || '—' }}</span>
+            </td>
             <td
                 class="
                   px-6
@@ -2657,9 +2661,6 @@ onMounted(() => {
                   "
               >
                 {{ product.name }}
-              </p>
-              <p v-if="product.sku" class="mt-1 break-all font-mono text-xs text-slate-500">
-                SKU　{{ product.sku }}
               </p>
             </td>
 
