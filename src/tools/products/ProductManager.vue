@@ -772,19 +772,7 @@ const completenessItems =
             label:
                 '零件種類',
 
-            complete:
-                Boolean(
-                    form.value.partCategory
-                ) &&
-                (
-                    form.value.partCategory !==
-                    'other' ||
-                    Boolean(
-                        form.value
-                            .partCategoryOther
-                            .trim()
-                    )
-                )
+            complete: Boolean(form.value.partCategory)
           },
 
           {
@@ -1816,18 +1804,6 @@ function validateForm() {
     ) {
       return '請選擇零件種類'
     }
-
-
-    if (
-        form.value.partCategory ===
-        'other' &&
-        !form.value
-            .partCategoryOther
-            .trim()
-    ) {
-      return '請輸入其他零件種類'
-    }
-
 
     if (
         form.value.partIsMetal ===
@@ -3464,7 +3440,7 @@ onMounted(() => {
                           text-slate-700
                         "
                       >
-                        其他說明
+                        其他說明（選填）
                       </span>
 
                       <input

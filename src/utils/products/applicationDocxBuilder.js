@@ -162,15 +162,6 @@ export async function generateApplicationDocx({
                                                   products
                                               }) {
     if (
-        !applicationNumber?.trim()
-    ) {
-        throw new Error(
-            '缺少申辦案號'
-        )
-    }
-
-
-    if (
         !Array.isArray(products) ||
         products.length === 0
     ) {
@@ -224,7 +215,7 @@ export async function generateApplicationDocx({
 
     const children = [
         createApplicationNumberParagraph(
-            applicationNumber
+            applicationNumber?.trim() ?? ''
         ),
 
         createTitleTable()

@@ -253,9 +253,6 @@ const selectedProductCount =
 const canGenerateWord =
     computed(() => {
       return (
-          Boolean(
-              applicationNumber.value.trim()
-          ) &&
           selectedProductCount.value > 0 &&
           !isGeneratingWord.value
       )
@@ -570,16 +567,6 @@ async function handleGenerateWord() {
 
 
   if (
-      !applicationNumber.value.trim()
-  ) {
-    errorMessage.value =
-        '請輸入申辦案號'
-
-    return
-  }
-
-
-  if (
       selectedProductCount.value ===
       0
   ) {
@@ -801,7 +788,7 @@ onMounted(() => {
               text-slate-700
             "
           >
-            申辦案號
+            申辦案號（選填）
           </span>
 
           <input
