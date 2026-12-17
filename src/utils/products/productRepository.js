@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabaseClient'
+import { getProductUniqueErrorMessage } from './productDuplicates.js'
 
 
 // =========================================================
@@ -68,7 +69,8 @@ export async function createProduct(
 		.single()
 
 	if (error) {
-		throw error
+		const duplicateMessage = getProductUniqueErrorMessage(error)
+		throw duplicateMessage ? new Error(duplicateMessage) : error
 	}
 
 	return data
@@ -99,7 +101,8 @@ export async function updateProduct(
 		.single()
 
 	if (error) {
-		throw error
+		const duplicateMessage = getProductUniqueErrorMessage(error)
+		throw duplicateMessage ? new Error(duplicateMessage) : error
 	}
 
 	return data

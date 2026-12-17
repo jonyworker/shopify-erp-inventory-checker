@@ -26,6 +26,7 @@ import {
 } from '@/utils/products/productImageUtils'
 
 import { supabase } from '@/lib/supabaseClient'
+import { getProductDuplicateMessages } from '@/utils/products/productDuplicates'
 
 
 // =========================================================
@@ -348,11 +349,18 @@ const hasFormChanges =
     })
 
 
+const duplicateMessages = computed(() =>
+    getProductDuplicateMessages(products.value, form.value, editingProductId.value)
+)
+
 const canSubmitProduct =
     computed(() => {
       if (
           isSaving.value ||
-          isLoadingEditData.value
+          isLoadingEditData.value ||
+          isLoadingProducts.value ||
+          duplicateMessages.value.name ||
+          duplicateMessages.value.sku
       ) {
         return false
       }
@@ -1054,6 +1062,7 @@ function resetForm() {
 
 function openCreateModal() {
   resetForm()
+  void loadProducts()
 
   modalStep.value =
       'type'
@@ -1795,6 +1804,12 @@ function validateForm() {
     return '請輸入品名'
   }
 
+  if (duplicateMessages.value.name || duplicateMessages.value.sku) {
+    return [duplicateMessages.value.name, duplicateMessages.value.sku]
+        .filter(Boolean)
+        .join('；')
+  }
+
 
   if (isPart.value) {
     if (
@@ -1875,6 +1890,7 @@ async function openEditModal(
     isLoadingEditData.value =
         true
 
+    await loadProducts()
 
     if (
         product.product_type ===
@@ -1940,6 +1956,8 @@ async function openEditModal(
 // =========================================================
 
 async function handleSubmit() {
+  if (isSaving.value || isLoadingEditData.value || isLoadingProducts.value) return
+
   errorMessage.value = ''
   successMessage.value = ''
   assetErrorMessage.value = ''
@@ -3284,28 +3302,37 @@ onMounted(() => {
                           form.name
                         "
                           type="text"
+                          :aria-invalid="Boolean(duplicateMessages.name)"
+                          :class="duplicateMessages.name ? 'border-red-500 bg-red-50' : 'border-slate-300'"
                           class="
                           w-full
                           rounded-lg
                           border
-                          border-slate-300
                           px-3
                           py-2.5
                           text-sm
                         "
                       >
+                      <p v-if="duplicateMessages.name" class="mt-1.5 text-sm text-red-700" role="alert">
+                        {{ duplicateMessages.name }}
+                      </p>
                     </label>
                     <label class="mt-4 block">
                       <span class="mb-1.5 block text-sm font-medium text-slate-700">SKU（選填）</span>
                       <input
                         v-model="form.sku"
                         type="text"
+                        :aria-invalid="Boolean(duplicateMessages.sku)"
+                        :class="duplicateMessages.sku ? 'border-red-500 bg-red-50' : 'border-slate-300'"
                         autocomplete="off"
                         autocapitalize="off"
                         :spellcheck="false"
                         placeholder="輸入產品 SKU"
-                        class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
+                        class="w-full rounded-lg border px-3 py-2.5 text-sm"
                       >
+                      <p v-if="duplicateMessages.sku" class="mt-1.5 text-sm text-red-700" role="alert">
+                        {{ duplicateMessages.sku }}
+                      </p>
                     </label>
                   </div>
 
