@@ -253,9 +253,11 @@ export async function deleteProductComponentSpecs(
 // =========================================================
 
 export async function getProductAssets(
-	productId
+	productId,
+	assetType = null,
+	{ firstOnly = false } = {}
 ) {
-	const { data, error } = await supabase
+	const query = supabase
 		.from('product_assets')
 		.select('*')
 		.eq(
@@ -275,6 +277,9 @@ export async function getProductAssets(
 			}
 		)
 
+	if (assetType) query.eq('asset_type', assetType)
+	if (firstOnly) query.order('id').limit(1)
+	const { data, error } = await query
 	if (error) {
 		throw error
 	}

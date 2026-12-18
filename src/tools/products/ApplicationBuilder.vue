@@ -7,7 +7,8 @@ import {
 } from 'vue'
 
 import {
-  getProducts
+  getProducts,
+  getProductAssets
 } from '@/utils/products/productRepository'
 
 import {
@@ -716,6 +717,37 @@ function getProductMetaLabel(
 onMounted(() => {
   loadProducts()
 })
+const photoDialog = ref(null)
+const photoProduct = ref(null)
+const photo = ref(null)
+const photoMessage = ref('')
+const imageFailed = ref(false)
+let photoRequest = 0
+
+async function showPhotos(product) {
+  const request = ++photoRequest
+  photoProduct.value = product
+  photo.value = null
+  imageFailed.value = false
+  photoMessage.value = '正在載入照片…'
+  photoDialog.value.showModal()
+
+  try {
+    const type = product.product_type === 'gun' ? 'full_gun' : 'main'
+    const [first] = await getProductAssets(product.id, type, { firstOnly: true })
+    if (request !== photoRequest) return
+    photo.value = first ?? null
+    photoMessage.value = first ? '' : '此產品尚未上傳照片'
+  } catch {
+    if (request === photoRequest) photoMessage.value = '無法載入照片，請關閉後再試一次。'
+  }
+}
+
+function clearPhotos() {
+  photoRequest++
+  photo.value = null
+  photoProduct.value = null
+}
 </script>
 
 
@@ -1270,41 +1302,51 @@ onMounted(() => {
                   </div>
 
 
-                  <button
-                      type="button"
-                      :disabled="
-                      isProductSelected(
-                        product
-                      )
-                    "
-                      class="
-                      shrink-0
-                      rounded-lg
-                      border
-                      border-slate-300
-                      px-2.5
-                      py-1.5
-                      text-xs
-                      font-semibold
-                      text-slate-700
-                      disabled:cursor-default
-                      disabled:border-slate-200
-                      disabled:text-slate-400
-                    "
-                      @click="
-                      addProduct(
-                        product
-                      )
-                    "
-                  >
-                    {{
-                      isProductSelected(
+                  <div class="flex shrink-0 flex-col items-end justify-between gap-2 self-stretch">
+                    <button
+                        type="button"
+                        :disabled="
+                        isProductSelected(
                           product
-                      )
-                          ? '已加入'
-                          : '加入 →'
-                    }}
-                  </button>
+                        )
+                      "
+                        class="
+                        shrink-0
+                        rounded-lg
+                        border
+                        border-slate-300
+                        px-2.5
+                        py-1.5
+                        text-xs
+                        font-semibold
+                        text-slate-700
+                        disabled:cursor-default
+                        disabled:border-slate-200
+                        disabled:text-slate-400
+                      "
+                        @click="
+                        addProduct(
+                          product
+                        )
+                      "
+                    >
+                      {{
+                        isProductSelected(
+                            product
+                        )
+                            ? '已加入'
+                            : '加入 →'
+                      }}
+                    </button>
+                    <button
+                        type="button"
+                        class="rounded-md py-1 text-xs font-medium text-sky-700 hover:underline"
+                        :aria-label="'查看圖片 ' + product.name"
+                        @click="showPhotos(product)"
+                    >
+                      查看圖片
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1560,41 +1602,51 @@ onMounted(() => {
                       </div>
 
 
-                      <button
-                          type="button"
-                          :disabled="
-                          isProductSelected(
-                            product
-                          )
-                        "
-                          class="
-                          shrink-0
-                          rounded-lg
-                          border
-                          border-slate-300
-                          px-2.5
-                          py-1.5
-                          text-xs
-                          font-semibold
-                          text-slate-700
-                          disabled:cursor-default
-                          disabled:border-slate-200
-                          disabled:text-slate-400
-                        "
-                          @click="
-                          addProduct(
-                            product
-                          )
-                        "
-                      >
-                        {{
-                          isProductSelected(
+                      <div class="flex shrink-0 flex-col items-end justify-between gap-2 self-stretch">
+                        <button
+                            type="button"
+                            :disabled="
+                            isProductSelected(
                               product
-                          )
-                              ? '已加入'
-                              : '加入 →'
-                        }}
-                      </button>
+                            )
+                          "
+                            class="
+                            shrink-0
+                            rounded-lg
+                            border
+                            border-slate-300
+                            px-2.5
+                            py-1.5
+                            text-xs
+                            font-semibold
+                            text-slate-700
+                            disabled:cursor-default
+                            disabled:border-slate-200
+                            disabled:text-slate-400
+                          "
+                            @click="
+                            addProduct(
+                              product
+                            )
+                          "
+                        >
+                          {{
+                            isProductSelected(
+                                product
+                            )
+                                ? '已加入'
+                                : '加入 →'
+                          }}
+                        </button>
+                        <button
+                            type="button"
+                            class="rounded-md py-1 text-xs font-medium text-sky-700 hover:underline"
+                            :aria-label="'查看圖片 ' + product.name"
+                            @click="showPhotos(product)"
+                        >
+                          查看圖片
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -2146,4 +2198,30 @@ onMounted(() => {
       </main>
     </div>
   </div>
+  <dialog
+      ref="photoDialog"
+      aria-labelledby="photo-title"
+      class="fixed inset-0 m-auto w-[92vw] max-w-3xl rounded-xl bg-white p-5 text-slate-900 shadow-xl backdrop:bg-slate-900/60"
+      @click.self="photoDialog.close()"
+      @close="clearPhotos"
+  >
+    <div class="flex items-center justify-between gap-4">
+      <div>
+        <h3 id="photo-title" class="font-semibold">{{ photoProduct?.name }}</h3>
+        <p v-if="photoProduct?.sku" class="font-mono text-sm text-slate-500">SKU　{{ photoProduct.sku }}</p>
+      </div>
+      <button type="button" autofocus class="shrink-0 rounded-lg border px-3 py-2 text-sm" @click="photoDialog.close()">關閉</button>
+    </div>
+    <div class="mt-4 grid h-[55vh] place-items-center rounded-lg bg-slate-50" aria-live="polite">
+      <p v-if="photoMessage">{{ photoMessage }}</p>
+      <p v-else-if="imageFailed || !photo?.preview_url">這張照片無法顯示</p>
+      <img
+          v-else
+          :src="photo.preview_url"
+          :alt="photoProduct.name + ' 商品照片'"
+          class="h-[55vh] w-full object-contain"
+          @error="imageFailed = true"
+      />
+    </div>
+  </dialog>
 </template>
